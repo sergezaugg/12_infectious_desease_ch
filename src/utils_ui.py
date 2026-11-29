@@ -143,62 +143,6 @@ def ui_render_landing_page(df_trend, df_age, key, height, width, col_tit, use_co
 # plots
 
 
-# @st.cache_data(show_spinner="Creating plots")
-# def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, facet_labels, show_x_grid):
-
-#     # pre-compute vertical spacings dependent on n_facets
-#     facet_height = 150
-#     spacing_px = 60
-#     height_b = (n_facets * facet_height + (n_facets - 1) * spacing_px + 200)
-#     facet_row_spacing = spacing_px / height_b
-
-#     # sort before plotting
-#     x = x.sort_values(["disease", col_var, xvar])
-
-#     fig = px.line(
-#         data_frame = x,
-#         x = xvar,
-#         y = outcome,
-#         color = col_var,
-#         facet_row= "disease",
-#         facet_row_spacing = facet_row_spacing,
-#         markers=True,
-#         height = height_b,
-#         labels=labels,
-#         )
-
-#     fig.update_traces(marker=dict(size=5))   
-#     fig.update_layout(
-#         showlegend=False,
-#         margin=dict(l=30, r=80, t=50, b=40),
-#         legend=dict(title=None, bordercolor="white", borderwidth=1, orientation="h", x=0, xanchor="left", y=1.015, yanchor="top",),
-#         )
-#     fig.update_xaxes(
-#         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
-#         title_font=dict(size=14),
-#         # dtick="M12", 
-#         tick0="2000-01-01", 
-#         gridcolor=colrs_grid[0],
-#         showgrid=show_x_grid, 
-#         )   
-#     fig.update_yaxes(
-#         showgrid=True, 
-#         gridcolor=colrs_grid[0],
-#         matches=None,
-#         showline = True, linewidth=1.8, mirror=True,
-#         title_font=dict(size=16),
-#         range=[0.0, None]
-#         ) 
-
-#     fig.for_each_annotation(lambda a: a.update(x=1.015,font=dict(size=16)))
-#     for annotation in fig.layout.annotations:
-#         annotation.text = annotation.text.replace("disease=", "")
-#         annotation.textangle = -90
-#     if facet_labels == False:
-#         fig.for_each_annotation(lambda a: a.update(text=""))    
-
-#     return fig
-
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -381,61 +325,6 @@ def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, fa
     return fig
 
 
-# @st.cache_data(show_spinner="Creating plots")
-# def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
-#     """  
-#     """
-#     # pre-compute vertical spacings dependent on n_facets
-#     facet_height = 150
-#     spacing_px = 60
-#     height_b = (n_facets * facet_height + (n_facets - 1) * spacing_px + 200)
-#     facet_row_spacing = spacing_px / height_b
- 
-
-#     fig_res = px.line(
-#         data_frame = df_wide,
-#         x = xvar,
-#         y = outcome,
-#         facet_row= "disease",
-#         facet_row_spacing = facet_row_spacing,
-#         height = height_b,
-#         labels=labels,
-#         color_discrete_sequence=[colrs[1]],
-#         )
-#     # add margin left and right 
-#     x_min = df_wide["date"].min()
-#     x_max = df_wide["date"].max()
-#     margin = (x_max - x_min) * 0.03
-#     fig_res.update_xaxes(range=[x_min - margin, x_max + margin])
-    
-#     fig_res.add_hline(y=0.0, line_color=colrs[2], line_width=2)
-#     fig_res.update_layout(
-#         showlegend=False,
-#         margin=dict(l=30, r=80, t=50, b=40),
-#         )
-#     fig_res.update_xaxes(
-#         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
-#         title_font=dict(size=14),
-#         # dtick="M12", 
-#         tick0="2000-01-01", 
-#         gridcolor=colrs_grid[0],
-#         showgrid=False, 
-#         )   
-#     fig_res.update_yaxes(
-#         showgrid=True, 
-#         gridcolor=colrs_grid[0],
-#         matches=None,
-#         showline = True, linewidth=1.8, mirror=True,
-#         title_font=dict(size=16),
-#         range=[0.0, None]
-#         ) 
-#     fig_res.for_each_annotation(lambda a: a.update(x=1.015,font=dict(size=16)))
-#     for annotation in fig_res.layout.annotations:
-#         annotation.text = annotation.text.replace("disease=", "")
-#         annotation.textangle = -90
-
-#     return fig_res    
-
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -476,7 +365,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     line = (
         alt.Chart(df)
         .mark_line(
-            color=colrs[1],
+            # color=colrs[1],
             strokeWidth=2
         )
         .encode(
@@ -535,7 +424,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
             pd.DataFrame({"zero": [0]})
         )
         .mark_rule(
-            color=colrs[2],
+            # color=colrs[2],
             strokeWidth=2
         )
         .encode(
@@ -581,75 +470,6 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     return chart
 
 
-
-# @st.cache_data(show_spinner="Creating plots")
-# def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
-#     """  
-#     """
-#     new_outcome_name = y_var1 + "_long"
-
-#     # keep only vars needed below
-#     df_plot = df_plot[["disease", "date", y_var1, y_var2]]
-
-#     # reshape for easy plotting with 'color' argument
-#     df_long = df_plot.melt(id_vars=[c for c in df_plot.columns if c not in [y_var1, y_var2]],
-#         value_vars=[y_var1, y_var2],
-#         var_name = "measure",
-#         value_name = new_outcome_name)
-
-#     # pre-compute vertical spacings dependent on n_facets
-#     facet_height = 150
-#     spacing_px = 60
-#     height_b = (n_facets * facet_height + (n_facets - 1) * spacing_px + 200)
-#     facet_row_spacing = spacing_px / height_b
-
-#     fig_smo = px.line(
-#         data_frame = df_long,
-#         x = "date",
-#         y = new_outcome_name,
-#         color = "measure",
-#         facet_row= "disease",
-#         facet_row_spacing = facet_row_spacing, # 0.01,
-#         height = height_b, # 6500,
-#         color_discrete_map={
-#             y_var1: colrs[1],
-#             y_var2: colrs[2],
-#         },
-#         labels=labels,
-#         )
-
-#     # add margin left and right 
-#     x_min = df_long["date"].min()
-#     x_max = df_long["date"].max()
-#     margin = (x_max - x_min) * 0.03
-#     fig_smo.update_xaxes(range=[x_min - margin, x_max + margin])
-
-#     fig_smo.update_layout(
-#         showlegend=False,
-#         margin=dict(l=30, r=80, t=50, b=40),
-#         )
-#     fig_smo.update_xaxes(
-#         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
-#         title_font=dict(size=14),
-#         # dtick="M12", 
-#         tick0="2000-01-01", 
-#         gridcolor=colrs_grid[0],
-#         showgrid=False, 
-#         )   
-#     fig_smo.update_yaxes(
-#         showgrid=True, 
-#         gridcolor=colrs_grid[0],
-#         matches=None,
-#         showline = True, linewidth=1.8, mirror=True,
-#         title_font=dict(size=16),
-#         range=[0.0, None]
-#         ) 
-#     fig_smo.for_each_annotation(lambda a: a.update(x=1.015,font=dict(size=16)))
-#     for annotation in fig_smo.layout.annotations:
-#         annotation.text = annotation.text.replace("disease=", "")
-#         annotation.textangle = -90
-#     # fig_smo.for_each_annotation(lambda a: a.update(text=""))    
-#     return fig_smo    
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -741,7 +561,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                 title=None,
                 scale=alt.Scale(
                     domain=[y_var1, y_var2],
-                    range=[colrs[1], colrs[2]]
+                    # range=[colrs[1], colrs[2]]
                 ),
                 legend=None
             ),
