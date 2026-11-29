@@ -7,15 +7,7 @@ import streamlit as st
 from streamlit import session_state as ss
 import plotly.express as px
 
-# if st.context.theme.type == "dark":
-#     colrs = ["#eeeeee", "#009dbd", "#f5630f"]
-# if st.context.theme.type == "light":
-#     colrs = ["#eeeeee", "#15c157", "#be0cb2"]
-# # colrs = ["#eeeeee", "#13bee0", "#f5630f"]
-# # st.write(st.context.theme.type)
-
-colrs = ["#eeeeee", "#0075bd", "#f5630f"]
-
+colrs = ["#eeeeee", "#23a7e4", "#f5630f"]
 
 # ---------------------------
 # ui elements  
