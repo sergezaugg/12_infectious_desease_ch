@@ -7,14 +7,9 @@ import streamlit as st
 from streamlit import session_state as ss
 import plotly.express as px
 
-# if st.context.theme.type == "dark":
-#     colrs = ["#eeeeee", "#009dbd", "#f5630f"]
-# if st.context.theme.type == "light":
-#     colrs = ["#eeeeee", "#15c157", "#be0cb2"]
-# # colrs = ["#eeeeee", "#13bee0", "#f5630f"]
-# # st.write(st.context.theme.type)
-
-colrs = ["#eeeeee", "#0075bd", "#f5630f"]
+# Define static colors used by all plots 
+colrs = ["#eeeeee", "#23a7e4", "#f5630f"]
+colrs_grid = ["#535053", "#18D43D",]
 
 
 # ---------------------------
@@ -166,10 +161,12 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome, labels, fa
         title_font=dict(size=14),
         # dtick="M12", 
         tick0="2000-01-01", 
-        gridcolor="#535053",
+        gridcolor=colrs_grid[0],
         showgrid=show_x_grid, 
         )   
     fig.update_yaxes(
+        showgrid=True, 
+        gridcolor=colrs_grid[0],
         matches=None,
         showline = True, linewidth=1.8, mirror=True,
         title_font=dict(size=16),
@@ -216,10 +213,12 @@ def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, fa
     fig.update_xaxes(
         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
         title_font=dict(size=14),
-        dtick="M12", tick0="2000-01-01", gridcolor="#535053",
+        dtick="M12", tick0="2000-01-01", gridcolor=colrs_grid[0],
         showgrid=show_x_grid, 
         )   
     fig.update_yaxes(
+        showgrid=True, 
+        gridcolor=colrs_grid[0],
         matches=None,
         showline = True, linewidth=1.8, mirror=True,
         title_font=dict(size=16),
@@ -265,7 +264,6 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     fig_res.add_hline(y=0.0, line_color=colrs[2], line_width=2)
     fig_res.update_layout(
         showlegend=False,
-        # margin=dict(l=50, r=150, t=50, b=40),
         margin=dict(l=30, r=80, t=50, b=40),
         )
     fig_res.update_xaxes(
@@ -273,10 +271,12 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
         title_font=dict(size=14),
         # dtick="M12", 
         tick0="2000-01-01", 
-        gridcolor="#535053",
+        gridcolor=colrs_grid[0],
         showgrid=False, 
         )   
     fig_res.update_yaxes(
+        showgrid=True, 
+        gridcolor=colrs_grid[0],
         matches=None,
         showline = True, linewidth=1.8, mirror=True,
         title_font=dict(size=16),
@@ -311,8 +311,6 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
     height_b = (n_facets * facet_height + (n_facets - 1) * spacing_px + 200)
     facet_row_spacing = spacing_px / height_b
 
-    
-
     fig_smo = px.line(
         data_frame = df_long,
         x = "date",
@@ -343,10 +341,12 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
         title_font=dict(size=14),
         # dtick="M12", 
         tick0="2000-01-01", 
-        gridcolor="#535053",
+        gridcolor=colrs_grid[0],
         showgrid=False, 
         )   
     fig_smo.update_yaxes(
+        showgrid=True, 
+        gridcolor=colrs_grid[0],
         matches=None,
         showline = True, linewidth=1.8, mirror=True,
         title_font=dict(size=16),
@@ -377,15 +377,13 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         var_name="measure",
         value_name= "resp_var")
 
-
-    
     fig = px.line(
         data_frame = df_plot,
         x = "date",
         y = "resp_var",
         color = "measure",
-        facet_col= "disease",
-        facet_col_wrap=6,
+        facet_col = "disease",
+        facet_col_wrap = 6,
         facet_row_spacing = 0.05,
         facet_col_spacing = facet_col_spacing, # 0.10, # 0.04,
         height = height,
@@ -404,16 +402,14 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         legend_title_text=None,
         margin=dict(l=50, r=50, t=10, b=40),
         legend_font_size=14.4,
-        # legend=dict(title=None, bordercolor="white", borderwidth=1, orientation="h", x= -0.008, xanchor="left", y=1.1, yanchor="top",),
         )
     fig.update_xaxes(
         showline = True, linewidth=1.8, mirror=True, 
         title_font=dict(size=14),
         dtick="M6",
-        gridcolor="#535053",
+        gridcolor=colrs_grid[0],
         showgrid=False,
         title_text=None,
-        # ticks="inside",
         showticklabels=False, 
         ticks=""
         )   
@@ -422,6 +418,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
         showticklabels=True,
         ticks="inside",
         showline=True,
+        gridcolor=colrs_grid[0],
         showgrid=False,
         linewidth=1.8,
         mirror=True,
@@ -432,6 +429,7 @@ def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1,
     for ann in fig.layout.annotations:
         ann.text = ann.text.replace("disease=", "")
         ann.update(y = ann.y + 0.008, yanchor="top")
+
     fig.add_vline(x=ss.ref_date,line_color="green",line_width=2,line_dash="dot",)
     return(fig)
 
@@ -456,7 +454,7 @@ def make_data_age_barplot(df_plot, height):
         range_color=[0, 150],  # fixed mapping: 0–365 days
         )   
     fig_bar.update_xaxes(range=[0, 200])
-    fig_bar.update_yaxes(showline = True, linewidth=1.8, mirror=True,     title_text=None,)
+    fig_bar.update_yaxes(showline = True, linewidth=1.8, mirror=True, title_text=None,)
     fig_bar.update_xaxes(showline = True, linewidth=1.8, mirror=True, )
     fig_bar.update_traces(width=0.5)
     fig_bar.update_coloraxes(showscale=False)
