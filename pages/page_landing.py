@@ -31,7 +31,7 @@ ui_render_landing_page(
 )
 
 ui_render_landing_page(
-    df_trend = ss.df_months_recent, df_age = ss.df_months_max_date, height = 800, width = None, 
+    df_trend = ss.df_months_recent, df_age = ss.df_months_max_date, height = 800, width = 800, 
     col_tit = ["Update status monthly data", "Monthly diseases-radar (Latest 2 years shown)"], use_contw = True, 
     facet_col_spacing = 0.05, key = "m_",
     y_var1 = yvars[0], y_var2 = yvars[1],

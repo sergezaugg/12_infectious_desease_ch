@@ -8,11 +8,12 @@ from streamlit import session_state as ss
 import plotly.express as px
 import altair as alt
 import pandas as pd 
-
+import numpy as np
 
 # Define static colors used by all plots 
 colrs = ["#eeeeee", "#23a7e4", "#f5630f"]
 colrs_grid = ["#535053", "#18D43D",]
+
 
 
 # ---------------------------
@@ -136,12 +137,7 @@ def ui_render_landing_page(df_trend, df_age, key, height, width, col_tit, use_co
         )
     with c1:
         st.text(col_tit[1])
-        st.plotly_chart(fig_grid, use_container_width=use_contw, key = "landing_gridplot_" + key, 
-            config={
-                "displayModeBar": False,  # Hide toolbar
-                "scrollZoom": False,      # Disable scroll zoom
-            },
-        )
+        st.altair_chart(fig_grid, theme="streamlit", width="stretch", key = "landing_gridplot_" + key, )
 
 
 # ---------------------------
@@ -275,59 +271,6 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
     )
 
     return chart
-
-
-
-
-# @st.cache_data(show_spinner="Creating plots")
-# def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
-#     """
-#     """
-#     # pre-compute vertical spacings dependent on n_facets
-#     facet_height = 90
-#     spacing_px = 70
-#     height_b = ((n_facets/3) * facet_height + ((n_facets/3) - 1) * spacing_px + 200)
-#     facet_row_spacing = 1.2*(spacing_px / height_b)
-
-#     fig = px.bar(
-#         data_frame = x,
-#         x = xvar,
-#         y = outcome,
-#         facet_col= "disease",
-#         facet_col_wrap=3,
-#         facet_row_spacing = facet_row_spacing,
-#         facet_col_spacing = 0.05,
-#         height = height_b,
-#         labels=labels,
-#         color_discrete_sequence=[colrs[1]]
-#         )
-#     fig.update_layout(
-#         showlegend=False,
-#         margin=dict(l=30, r=35, t=50, b=40),
-#         legend=dict(title=None, bordercolor="white", borderwidth=1, orientation="h", x=0, xanchor="left", y=1.015, yanchor="top",),
-#         )
-#     fig.update_xaxes(
-#         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
-#         title_font=dict(size=14),
-#         dtick="M12", tick0="2000-01-01", gridcolor=colrs_grid[0],
-#         showgrid=show_x_grid, 
-#         )   
-#     fig.update_yaxes(
-#         showgrid=True, 
-#         gridcolor=colrs_grid[0],
-#         matches=None,
-#         showline = True, linewidth=1.8, mirror=True,
-#         title_font=dict(size=16),
-#         range=[0.0, None],
-#         showticklabels=True,
-#         ticks="inside"
-#         ) 
-#     for annotation in fig.layout.annotations:
-#         annotation.text = annotation.text.replace("disease=", "")
-#         annotation.yshift = 10  
-#     if facet_labels == False:
-#         fig.for_each_annotation(lambda a: a.update(text="")) 
-#     return fig
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -694,78 +637,223 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
 
 
 
+# @st.cache_data(show_spinner="Creating plots")
+# def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
+#     """ 
+#     Make trend grid plots for the landing page. 
+#     df_plot : A data frame in wide format
+#     The df must also contain "date" (pd.timestamp) for trace plots and "disease" to make facets.
+#     """
+
+#     # keep only vars needed below
+#     df_plot = df_plot[["disease", "date", y_var1, y_var2]]
+
+#     # reshape for easy plotting with 'color' argument
+#     df_plot = df_plot.melt(id_vars=[c for c in df_plot.columns if c not in [y_var1, y_var2]],
+#         value_vars=[y_var1, y_var2],
+#         var_name="measure",
+#         value_name= "resp_var")
+
+#     fig = px.line(
+#         data_frame = df_plot,
+#         x = "date",
+#         y = "resp_var",
+#         color = "measure",
+#         facet_col = "disease",
+#         facet_col_wrap = 6,
+#         facet_row_spacing = 0.05,
+#         facet_col_spacing = facet_col_spacing, # 0.10, # 0.04,
+#         height = height,
+#         width = width,
+#         color_discrete_map={
+#             y_var1: colrs[1],
+#             y_var2: colrs[2],
+#             },
+#         )
+#     # label the values in legend 
+#     for trace in fig.data:
+#         trace.name = {y_var1: "Data", y_var2: "Trend"}.get(trace.name, trace.name)
+#     fig.update_traces(line=dict(width=3.0))
+#     fig.update_layout(
+#         showlegend=True,
+#         legend_title_text=None,
+#         margin=dict(l=50, r=50, t=10, b=40),
+#         legend_font_size=14.4,
+#         )
+#     fig.update_xaxes(
+#         showline = True, linewidth=1.8, mirror=True, 
+#         title_font=dict(size=14),
+#         dtick="M6",
+#         gridcolor=colrs_grid[0],
+#         showgrid=False,
+#         title_text=None,
+#         showticklabels=False, 
+#         ticks=""
+#         )   
+#     fig.update_yaxes(
+#         matches=None,
+#         showticklabels=True,
+#         ticks="inside",
+#         showline=True,
+#         gridcolor=colrs_grid[0],
+#         showgrid=False,
+#         linewidth=1.8,
+#         mirror=True,
+#         title_font=dict(size=16),
+#         rangemode="tozero",
+#         title_text=None
+#     )
+#     for ann in fig.layout.annotations:
+#         ann.text = ann.text.replace("disease=", "")
+#         ann.update(y = ann.y + 0.008, yanchor="top")
+
+#     fig.add_vline(x=ss.ref_date,line_color="green",line_width=2,line_dash="dot",)
+#     return(fig)
+
+
+
 @st.cache_data(show_spinner="Creating plots")
 def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
-    """ 
-    Make trend grid plots for the landing page. 
-    df_plot : A data frame in wide format
-    The df must also contain "date" (pd.timestamp) for trace plots and "disease" to make facets.
+    """
+    Make trend grid plots for the landing page.
+
+    df_plot: wide-format DataFrame containing date, disease,
+             y_var1 and y_var2.
     """
 
-    # keep only vars needed below
-    df_plot = df_plot[["disease", "date", y_var1, y_var2]]
+    # Keep only required variables
+    df_plot = df_plot[
+        ["disease", "date", y_var1, y_var2]
+    ].copy()
 
-    # reshape for easy plotting with 'color' argument
-    df_plot = df_plot.melt(id_vars=[c for c in df_plot.columns if c not in [y_var1, y_var2]],
+    # Reshape to long format
+    df_plot = df_plot.melt(
+        id_vars=["disease", "date"],
         value_vars=[y_var1, y_var2],
         var_name="measure",
-        value_name= "resp_var")
-
-    fig = px.line(
-        data_frame = df_plot,
-        x = "date",
-        y = "resp_var",
-        color = "measure",
-        facet_col = "disease",
-        facet_col_wrap = 6,
-        facet_row_spacing = 0.05,
-        facet_col_spacing = facet_col_spacing, # 0.10, # 0.04,
-        height = height,
-        width = width,
-        color_discrete_map={
-            y_var1: colrs[1],
-            y_var2: colrs[2],
-            },
-        )
-    # label the values in legend 
-    for trace in fig.data:
-        trace.name = {y_var1: "Data", y_var2: "Trend"}.get(trace.name, trace.name)
-    fig.update_traces(line=dict(width=3.0))
-    fig.update_layout(
-        showlegend=True,
-        legend_title_text=None,
-        margin=dict(l=50, r=50, t=10, b=40),
-        legend_font_size=14.4,
-        )
-    fig.update_xaxes(
-        showline = True, linewidth=1.8, mirror=True, 
-        title_font=dict(size=14),
-        dtick="M6",
-        gridcolor=colrs_grid[0],
-        showgrid=False,
-        title_text=None,
-        showticklabels=False, 
-        ticks=""
-        )   
-    fig.update_yaxes(
-        matches=None,
-        showticklabels=True,
-        ticks="inside",
-        showline=True,
-        gridcolor=colrs_grid[0],
-        showgrid=False,
-        linewidth=1.8,
-        mirror=True,
-        title_font=dict(size=16),
-        rangemode="tozero",
-        title_text=None
+        value_name="resp_var"
     )
-    for ann in fig.layout.annotations:
-        ann.text = ann.text.replace("disease=", "")
-        ann.update(y = ann.y + 0.008, yanchor="top")
 
-    fig.add_vline(x=ss.ref_date,line_color="green",line_width=2,line_dash="dot",)
-    return(fig)
+    # Rename measures for the legend
+    df_plot["measure"] = df_plot["measure"].map({
+        y_var1: "Data",
+        y_var2: "Trend"
+    })
+
+    n_cols = 4
+    n_facets = df_plot["disease"].nunique()
+    n_rows = max(1, int(np.ceil(n_facets / n_cols)))
+
+    total_width = width #or 1200
+    total_height = height or 400
+
+    facet_width = max(100, int(total_width / n_cols))
+    facet_height = max(50, int(total_height / n_rows))
+
+    # Approximate Plotly's relative facet spacing
+    spacing_px = max(5, int(facet_col_spacing * facet_width))
+
+    # Main line chart
+    lines = (
+        alt.Chart()
+        .mark_line(strokeWidth=3)
+        .encode(
+            x=alt.X(
+                "date:T",
+                title=None,
+                axis=alt.Axis(
+                    grid=False,
+                    labels=False,
+                    ticks=False,
+                    domain=True
+                )
+            ),
+            y=alt.Y(
+                "resp_var:Q",
+                title=None,
+                scale=alt.Scale(zero=True),
+                axis=alt.Axis(
+                    grid=False,
+                    labels=True,
+                    ticks=True,
+                    domain=True
+                )
+            ),
+            color=alt.Color(
+                "measure:N",
+                scale=alt.Scale(
+                    domain=["Data", "Trend"],
+                    # range=[colrs[1], colrs[2]]
+                ),
+                legend=alt.Legend(
+                    title=None,
+                    orient="top",
+                    direction="horizontal",
+                    labelFontSize=14
+                )
+            ),
+            tooltip=[
+                alt.Tooltip("disease:N"),
+                alt.Tooltip("date:T"),
+                alt.Tooltip("measure:N"),
+                alt.Tooltip("resp_var:Q", format=".2f")
+            ]
+        )
+        .properties(
+            width=facet_width,
+            height=facet_height
+        )
+    )
+
+    # Reference date
+    ref_line = (
+        alt.Chart()
+        .mark_rule(
+            color="green",
+            strokeWidth=2,
+            strokeDash=[2, 3]
+        )
+        .encode(
+            x=alt.datum(pd.to_datetime(ss.ref_date))
+        )
+    )
+
+    # Layer and facet
+    chart = (
+        alt.layer(
+            lines,
+            ref_line,
+            data=df_plot
+        )
+
+        .facet(
+            facet=alt.Facet(
+                "disease:N",
+                title=None,
+                header=alt.Header(
+                    labelFontSize=12,
+                    labelFontWeight="bold",
+                    labelPadding=5
+                )
+            ),
+            columns=n_cols
+        )
+
+        .resolve_scale(
+            x="shared",
+            y="independent"
+        )
+     
+        .configure_facet(
+            spacing=spacing_px
+        )
+        .configure_view(
+            stroke="#888888",
+            strokeWidth=1
+        )
+    )
+
+    return chart
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -794,4 +882,5 @@ def make_data_age_barplot(df_plot, height):
     fig_bar.update_coloraxes(showscale=False)
     fig_bar.update_layout(margin=dict(l=50, r=10, t=10, b=40))
     return fig_bar
+
 
