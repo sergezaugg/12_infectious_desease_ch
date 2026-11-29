@@ -10,12 +10,6 @@ import altair as alt
 import pandas as pd 
 import numpy as np
 
-# Define static colors used by all plots 
-colrs = ["#eeeeee", "#23a7e4", "#f5630f"]
-colrs_grid = ["#535053", "#18D43D",]
-
-
-
 # ---------------------------
 # ui elements  
 
@@ -143,9 +137,6 @@ def ui_render_landing_page(df_trend, df_age, key, height, width, col_tit, use_co
 # ---------------------------
 # plots
 
-
-
-
 @st.cache_data(show_spinner="Creating plots")
 def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, facet_labels, show_x_grid):
     """
@@ -189,7 +180,7 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
                 title=x_title,
                 axis=alt.Axis(
                     grid=show_x_grid,
-                    gridColor=colrs_grid[0],
+                    # gridColor=colrs_grid[0],
                     gridOpacity=0.5,
                     domain=True,
                     domainWidth=1.8,
@@ -206,7 +197,7 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
                 scale=alt.Scale(domainMin=0),
                 axis=alt.Axis(
                     grid=True,
-                    gridColor=colrs_grid[0],
+                    # gridColor=colrs_grid[0],
                     gridOpacity=0.5,
                     domain=True,
                     domainWidth=1.8,
@@ -341,8 +332,6 @@ def make_barplot_by_disease_dense_wrapped(
     return chart
 
 
-
-
 @st.cache_data(show_spinner="Creating plots")
 def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     """
@@ -407,7 +396,7 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
                 # scale=alt.Scale(zero=True),
                 axis=alt.Axis(
                     grid=True,
-                    gridColor=colrs_grid[0],
+                    # gridColor=colrs_grid[0],
                     gridOpacity=0.5,
                     domain=True,
                     domainWidth=1.8,
@@ -484,8 +473,6 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     )
 
     return chart
-
-
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -566,7 +553,7 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
                     domain=True,
                     domainWidth=1.8,
                     tickWidth=1.8,
-                    gridColor=colrs_grid[0],
+                    # gridColor=colrs_grid[0],
                     gridOpacity=0.5,
                     titleFontSize=14
                 )
@@ -631,85 +618,6 @@ def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
     )
 
     return chart
-
-
-
-
-
-
-# @st.cache_data(show_spinner="Creating plots")
-# def make_mini_trend_plot_grid(df_plot, height, width, facet_col_spacing, y_var1, y_var2):
-#     """ 
-#     Make trend grid plots for the landing page. 
-#     df_plot : A data frame in wide format
-#     The df must also contain "date" (pd.timestamp) for trace plots and "disease" to make facets.
-#     """
-
-#     # keep only vars needed below
-#     df_plot = df_plot[["disease", "date", y_var1, y_var2]]
-
-#     # reshape for easy plotting with 'color' argument
-#     df_plot = df_plot.melt(id_vars=[c for c in df_plot.columns if c not in [y_var1, y_var2]],
-#         value_vars=[y_var1, y_var2],
-#         var_name="measure",
-#         value_name= "resp_var")
-
-#     fig = px.line(
-#         data_frame = df_plot,
-#         x = "date",
-#         y = "resp_var",
-#         color = "measure",
-#         facet_col = "disease",
-#         facet_col_wrap = 6,
-#         facet_row_spacing = 0.05,
-#         facet_col_spacing = facet_col_spacing, # 0.10, # 0.04,
-#         height = height,
-#         width = width,
-#         color_discrete_map={
-#             y_var1: colrs[1],
-#             y_var2: colrs[2],
-#             },
-#         )
-#     # label the values in legend 
-#     for trace in fig.data:
-#         trace.name = {y_var1: "Data", y_var2: "Trend"}.get(trace.name, trace.name)
-#     fig.update_traces(line=dict(width=3.0))
-#     fig.update_layout(
-#         showlegend=True,
-#         legend_title_text=None,
-#         margin=dict(l=50, r=50, t=10, b=40),
-#         legend_font_size=14.4,
-#         )
-#     fig.update_xaxes(
-#         showline = True, linewidth=1.8, mirror=True, 
-#         title_font=dict(size=14),
-#         dtick="M6",
-#         gridcolor=colrs_grid[0],
-#         showgrid=False,
-#         title_text=None,
-#         showticklabels=False, 
-#         ticks=""
-#         )   
-#     fig.update_yaxes(
-#         matches=None,
-#         showticklabels=True,
-#         ticks="inside",
-#         showline=True,
-#         gridcolor=colrs_grid[0],
-#         showgrid=False,
-#         linewidth=1.8,
-#         mirror=True,
-#         title_font=dict(size=16),
-#         rangemode="tozero",
-#         title_text=None
-#     )
-#     for ann in fig.layout.annotations:
-#         ann.text = ann.text.replace("disease=", "")
-#         ann.update(y = ann.y + 0.008, yanchor="top")
-
-#     fig.add_vline(x=ss.ref_date,line_color="green",line_width=2,line_dash="dot",)
-#     return(fig)
-
 
 
 @st.cache_data(show_spinner="Creating plots")
@@ -882,5 +790,4 @@ def make_data_age_barplot(df_plot, height):
     fig_bar.update_coloraxes(showscale=False)
     fig_bar.update_layout(margin=dict(l=50, r=10, t=10, b=40))
     return fig_bar
-
 
