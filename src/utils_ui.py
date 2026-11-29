@@ -6,6 +6,9 @@
 import streamlit as st
 from streamlit import session_state as ss
 import plotly.express as px
+import altair as alt
+import pandas as pd 
+
 
 # Define static colors used by all plots 
 colrs = ["#eeeeee", "#23a7e4", "#f5630f"]
@@ -68,6 +71,12 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
 
     # make plot with trend and data  
     fig_smo = make_plot_smo(df_plot = df_plot_wide, y_var1 = yvars[0], y_var2 = yvars[1], labels = ss.labels, n_facets = n_dis)
+
+    # fig_smo = make_plot_smo( df_plot, y_var1,  y_var2,  labels,    n_facets)
+
+
+
+
     # make plot with residuals
     fig_res = make_plot_resid(df_wide = df_plot_wide, xvar = "date", outcome = yvars[2], labels = ss.labels, n_facets = n_dis)
     # seasonality plot 
@@ -84,7 +93,10 @@ def ui_render_ma_resid_page(dat_wide, key, left_title, seasonality):
         with c0:
             tab1, tab2, tab3 = st.tabs(["Values", "", ""], width="stretch", default="Values")
             with tab1:
-                st.plotly_chart(fig_smo, use_container_width=True, key = "two_steps_smo")
+                # st.plotly_chart(fig_smo, use_container_width=True, key = "two_steps_smo")
+                # new 
+                st.altair_chart(fig_smo, theme="streamlit", width="stretch")
+
         with c1:   
             tab1, tab2, tab3 = st.tabs(["", "Seasonality", "Residuals"], width="stretch", default="Seasonality")
             with tab2:
@@ -290,74 +302,219 @@ def make_plot_resid(df_wide, xvar, outcome, labels, n_facets):
     return fig_res    
 
 
+# @st.cache_data(show_spinner="Creating plots")
+# def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
+#     """  
+#     """
+#     new_outcome_name = y_var1 + "_long"
+
+#     # keep only vars needed below
+#     df_plot = df_plot[["disease", "date", y_var1, y_var2]]
+
+#     # reshape for easy plotting with 'color' argument
+#     df_long = df_plot.melt(id_vars=[c for c in df_plot.columns if c not in [y_var1, y_var2]],
+#         value_vars=[y_var1, y_var2],
+#         var_name = "measure",
+#         value_name = new_outcome_name)
+
+#     # pre-compute vertical spacings dependent on n_facets
+#     facet_height = 150
+#     spacing_px = 60
+#     height_b = (n_facets * facet_height + (n_facets - 1) * spacing_px + 200)
+#     facet_row_spacing = spacing_px / height_b
+
+#     fig_smo = px.line(
+#         data_frame = df_long,
+#         x = "date",
+#         y = new_outcome_name,
+#         color = "measure",
+#         facet_row= "disease",
+#         facet_row_spacing = facet_row_spacing, # 0.01,
+#         height = height_b, # 6500,
+#         color_discrete_map={
+#             y_var1: colrs[1],
+#             y_var2: colrs[2],
+#         },
+#         labels=labels,
+#         )
+
+#     # add margin left and right 
+#     x_min = df_long["date"].min()
+#     x_max = df_long["date"].max()
+#     margin = (x_max - x_min) * 0.03
+#     fig_smo.update_xaxes(range=[x_min - margin, x_max + margin])
+
+#     fig_smo.update_layout(
+#         showlegend=False,
+#         margin=dict(l=30, r=80, t=50, b=40),
+#         )
+#     fig_smo.update_xaxes(
+#         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
+#         title_font=dict(size=14),
+#         # dtick="M12", 
+#         tick0="2000-01-01", 
+#         gridcolor=colrs_grid[0],
+#         showgrid=False, 
+#         )   
+#     fig_smo.update_yaxes(
+#         showgrid=True, 
+#         gridcolor=colrs_grid[0],
+#         matches=None,
+#         showline = True, linewidth=1.8, mirror=True,
+#         title_font=dict(size=16),
+#         range=[0.0, None]
+#         ) 
+#     fig_smo.for_each_annotation(lambda a: a.update(x=1.015,font=dict(size=16)))
+#     for annotation in fig_smo.layout.annotations:
+#         annotation.text = annotation.text.replace("disease=", "")
+#         annotation.textangle = -90
+#     # fig_smo.for_each_annotation(lambda a: a.update(text=""))    
+#     return fig_smo    
+
+
 @st.cache_data(show_spinner="Creating plots")
 def make_plot_smo(df_plot, y_var1, y_var2, labels, n_facets):
-    """  
     """
+    Faceted time-series plots using Altair.
+    One row per disease, two measures per panel.
+    """
+
+    # -----------------------------------------
+    # Prepare data
+    # -----------------------------------------
+
     new_outcome_name = y_var1 + "_long"
 
-    # keep only vars needed below
-    df_plot = df_plot[["disease", "date", y_var1, y_var2]]
+    df_plot = df_plot[
+        ["disease", "date", y_var1, y_var2]
+    ].copy()
 
-    # reshape for easy plotting with 'color' argument
-    df_long = df_plot.melt(id_vars=[c for c in df_plot.columns if c not in [y_var1, y_var2]],
+    df_plot["date"] = pd.to_datetime(df_plot["date"])
+
+    df_long = df_plot.melt(
+        id_vars=["disease", "date"],
         value_vars=[y_var1, y_var2],
-        var_name = "measure",
-        value_name = new_outcome_name)
+        var_name="measure",
+        value_name=new_outcome_name
+    )
 
-    # pre-compute vertical spacings dependent on n_facets
-    facet_height = 150
-    spacing_px = 60
-    height_b = (n_facets * facet_height + (n_facets - 1) * spacing_px + 200)
-    facet_row_spacing = spacing_px / height_b
+    # -----------------------------------------
+    # Axis limits
+    # -----------------------------------------
 
-    fig_smo = px.line(
-        data_frame = df_long,
-        x = "date",
-        y = new_outcome_name,
-        color = "measure",
-        facet_row= "disease",
-        facet_row_spacing = facet_row_spacing, # 0.01,
-        height = height_b, # 6500,
-        color_discrete_map={
-            y_var1: colrs[1],
-            y_var2: colrs[2],
-        },
-        labels=labels,
-        )
-
-    # add margin left and right 
     x_min = df_long["date"].min()
     x_max = df_long["date"].max()
-    margin = (x_max - x_min) * 0.03
-    fig_smo.update_xaxes(range=[x_min - margin, x_max + margin])
 
-    fig_smo.update_layout(
-        showlegend=False,
-        margin=dict(l=30, r=80, t=50, b=40),
+    margin = (x_max - x_min) * 0.03
+
+    x_domain = [
+        x_min - margin,
+        x_max + margin
+    ]
+
+    # -----------------------------------------
+    # Scatter / line chart
+    # -----------------------------------------
+
+    points = (
+        alt.Chart(df_long)
+        .mark_line(
+            strokeWidth=2
         )
-    fig_smo.update_xaxes(
-        showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
-        title_font=dict(size=14),
-        # dtick="M12", 
-        tick0="2000-01-01", 
-        gridcolor=colrs_grid[0],
-        showgrid=False, 
-        )   
-    fig_smo.update_yaxes(
-        showgrid=True, 
-        gridcolor=colrs_grid[0],
-        matches=None,
-        showline = True, linewidth=1.8, mirror=True,
-        title_font=dict(size=16),
-        range=[0.0, None]
-        ) 
-    fig_smo.for_each_annotation(lambda a: a.update(x=1.015,font=dict(size=16)))
-    for annotation in fig_smo.layout.annotations:
-        annotation.text = annotation.text.replace("disease=", "")
-        annotation.textangle = -90
-    # fig_smo.for_each_annotation(lambda a: a.update(text=""))    
-    return fig_smo    
+        .encode(
+
+            x=alt.X(
+                "date:T",
+                title=labels.get("date", "Date"),
+                scale=alt.Scale(domain=x_domain),
+                axis=alt.Axis(
+                    grid=False,
+                    domain=True,
+                    domainWidth=1.8,
+                    tickWidth=1.8,
+                    ticks=True,
+                    labelFontSize=11,
+                    titleFontSize=14
+                )
+            ),
+
+            y=alt.Y(
+                f"{new_outcome_name}:Q",
+                title=labels.get(
+                    new_outcome_name,
+                    labels.get(y_var1, None)
+                ),
+                scale=alt.Scale(domainMin=0),
+                axis=alt.Axis(
+                    grid=True,
+                    domain=True,
+                    domainWidth=1.8,
+                    tickWidth=1.8,
+                    gridColor=colrs_grid[0],
+                    gridOpacity=0.5,
+                    titleFontSize=14
+                )
+            ),
+
+            color=alt.Color(
+                "measure:N",
+                title=None,
+                scale=alt.Scale(
+                    domain=[y_var1, y_var2],
+                    range=[colrs[1], colrs[2]]
+                ),
+                legend=None
+            ),
+
+            tooltip=[
+                alt.Tooltip("disease:N", title="Disease"),
+                alt.Tooltip("date:T", title="Date"),
+                alt.Tooltip("measure:N", title="Measure"),
+                alt.Tooltip(
+                    f"{new_outcome_name}:Q",
+                    title="Value",
+                    format=".2f"
+                )
+            ]
+        )
+        .properties(
+            height=150
+        )
+    )
+
+    # -----------------------------------------
+    # Faceting
+    # -----------------------------------------
+
+    chart = (
+        points
+        .facet(
+            row=alt.Facet(
+                "disease:N",
+                title=None,
+                header=alt.Header(
+                    labelFontSize=16,
+                    labelFontWeight="bold",
+                    labelAngle=-90,
+                    labelPadding=12,
+                    orient="right"
+                )
+            )
+        )
+        .resolve_scale(
+            x="shared",
+            y="independent"
+        )
+        .configure_facet(
+            spacing=60
+        )
+    )
+
+    return chart
+
+
+
+
 
 
 @st.cache_data(show_spinner="Creating plots")
