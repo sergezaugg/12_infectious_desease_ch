@@ -44,17 +44,10 @@ div[data-testid="stElementContainer"]:has(
     min-height: 4rem;
 }
 
-/* Header background */
-.stAppHeader {
-    background-color: #151923; /* take secondaryBackgroundColor from config */
-}
 
 /* Default navigation tab */
 .stAppHeader a {
-    /* background-color: var(--secondary-background-color) !important; */
-
-    background-color: #2f2f3f !important;
-
+  
     /* Fixed tab width */
     width: 120px !important;
     min-width: 120px !important;
@@ -65,21 +58,6 @@ div[data-testid="stElementContainer"]:has(
     justify-content: center !important;
     text-align: center !important;
     white-space: nowrap !important;
-}
-
-/* Hover state */
-.stAppHeader a:hover {
-    background-color: #3b4d63 !important;
-}
-
-/* Click state */
-.stAppHeader a:active {
-    background-color: #dddddd !important;
-}
-
-/* Active page */
-.stAppHeader a[aria-current="page"] {
-    background-color: #23a7e4 !important;
 }
 
 

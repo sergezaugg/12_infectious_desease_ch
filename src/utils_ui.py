@@ -42,7 +42,12 @@ def ui_render_basic_facet_plot_page(data, key, plotfun):
         labels = ss.labels, show_x_grid = False, facet_labels = True)
     
     with st.container(border=True):
-        st.plotly_chart(fig_a, use_container_width=True, key = "k_fig_a")
+        # st.plotly_chart(fig_a, use_container_width=True, key = "k_fig_a")
+        st.altair_chart(fig_a, theme="streamlit", width="stretch")
+
+
+
+
     st.text("Tip: Select one or more diseases using the left sidebar.")  
 
           
@@ -274,55 +279,123 @@ def make_lineplot_all_by_disease(x, xvar, col_var, n_facets, outcome,labels, fac
 
 
 
-@st.cache_data(show_spinner="Creating plots")
-def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
-    """
-    """
-    # pre-compute vertical spacings dependent on n_facets
-    facet_height = 90
-    spacing_px = 70
-    height_b = ((n_facets/3) * facet_height + ((n_facets/3) - 1) * spacing_px + 200)
-    facet_row_spacing = 1.2*(spacing_px / height_b)
+# @st.cache_data(show_spinner="Creating plots")
+# def make_barplot_by_disease_dense_wrapped(x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid):
+#     """
+#     """
+#     # pre-compute vertical spacings dependent on n_facets
+#     facet_height = 90
+#     spacing_px = 70
+#     height_b = ((n_facets/3) * facet_height + ((n_facets/3) - 1) * spacing_px + 200)
+#     facet_row_spacing = 1.2*(spacing_px / height_b)
 
-    fig = px.bar(
-        data_frame = x,
-        x = xvar,
-        y = outcome,
-        facet_col= "disease",
-        facet_col_wrap=3,
-        facet_row_spacing = facet_row_spacing,
-        facet_col_spacing = 0.05,
-        height = height_b,
-        labels=labels,
-        color_discrete_sequence=[colrs[1]]
+#     fig = px.bar(
+#         data_frame = x,
+#         x = xvar,
+#         y = outcome,
+#         facet_col= "disease",
+#         facet_col_wrap=3,
+#         facet_row_spacing = facet_row_spacing,
+#         facet_col_spacing = 0.05,
+#         height = height_b,
+#         labels=labels,
+#         color_discrete_sequence=[colrs[1]]
+#         )
+#     fig.update_layout(
+#         showlegend=False,
+#         margin=dict(l=30, r=35, t=50, b=40),
+#         legend=dict(title=None, bordercolor="white", borderwidth=1, orientation="h", x=0, xanchor="left", y=1.015, yanchor="top",),
+#         )
+#     fig.update_xaxes(
+#         showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
+#         title_font=dict(size=14),
+#         dtick="M12", tick0="2000-01-01", gridcolor=colrs_grid[0],
+#         showgrid=show_x_grid, 
+#         )   
+#     fig.update_yaxes(
+#         showgrid=True, 
+#         gridcolor=colrs_grid[0],
+#         matches=None,
+#         showline = True, linewidth=1.8, mirror=True,
+#         title_font=dict(size=16),
+#         range=[0.0, None],
+#         showticklabels=True,
+#         ticks="inside"
+#         ) 
+#     for annotation in fig.layout.annotations:
+#         annotation.text = annotation.text.replace("disease=", "")
+#         annotation.yshift = 10  
+#     if facet_labels == False:
+#         fig.for_each_annotation(lambda a: a.update(text="")) 
+#     return fig
+
+
+@st.cache_data(show_spinner="Creating plots")
+def make_barplot_by_disease_dense_wrapped(
+    x, xvar, n_facets, outcome, labels, facet_labels, show_x_grid
+):
+    """
+    Bar plots by disease, wrapped into 3 columns.
+    """
+
+    x = x.sort_values(["disease", xvar]).copy()
+
+    chart = (
+        alt.Chart(x)
+        .mark_bar()
+        .encode(
+            x=alt.X(
+                f"{xvar}:T",
+                title=labels.get(xvar, xvar),
+                axis=alt.Axis(
+                    format="%Y",
+                    grid=show_x_grid,
+                    labelAngle=0
+                )
+            ),
+            y=alt.Y(
+                f"{outcome}:Q",
+                title=labels.get(outcome, outcome),
+                scale=alt.Scale(domainMin=0),
+                axis=alt.Axis(grid=True)
+            ),
+            tooltip=[
+                alt.Tooltip("disease:N"),
+                alt.Tooltip(f"{xvar}:T"),
+                alt.Tooltip(f"{outcome}:Q")
+            ]
         )
-    fig.update_layout(
-        showlegend=False,
-        margin=dict(l=30, r=35, t=50, b=40),
-        legend=dict(title=None, bordercolor="white", borderwidth=1, orientation="h", x=0, xanchor="left", y=1.015, yanchor="top",),
+        .properties(
+            width=250,
+            height=90
         )
-    fig.update_xaxes(
-        showline = True, linewidth=1.8, mirror=True, showticklabels=True, ticks="inside",
-        title_font=dict(size=14),
-        dtick="M12", tick0="2000-01-01", gridcolor=colrs_grid[0],
-        showgrid=show_x_grid, 
-        )   
-    fig.update_yaxes(
-        showgrid=True, 
-        gridcolor=colrs_grid[0],
-        matches=None,
-        showline = True, linewidth=1.8, mirror=True,
-        title_font=dict(size=16),
-        range=[0.0, None],
-        showticklabels=True,
-        ticks="inside"
-        ) 
-    for annotation in fig.layout.annotations:
-        annotation.text = annotation.text.replace("disease=", "")
-        annotation.yshift = 10  
-    if facet_labels == False:
-        fig.for_each_annotation(lambda a: a.update(text="")) 
-    return fig
+        .facet(
+            facet=alt.Facet(
+                "disease:N",
+                title=None,
+                header=alt.Header(
+                    labels=facet_labels,
+                    labelFontSize=14,
+                    labelFontWeight="bold",
+                    labelPadding=10
+                )
+            ),
+            columns=4
+        )
+        .resolve_scale(
+            x="shared",
+            y="independent"
+        )
+        .configure_facet(
+            spacing=20
+        )
+        .configure_view(
+            stroke="#888888",
+            strokeWidth=1
+        )
+    )
+
+    return chart
 
 
 
