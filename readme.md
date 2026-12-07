@@ -1,4 +1,11 @@
-# Swiss Infectious Disease Explorer
+# Swiss Infectious Disease Explorer (EOL)
+
+![Status](https://img.shields.io/badge/status-END%20OF%20LIFE-red)
+
+### **Project status: End of Life (EOL)**
+- This project is no longer actively maintained or developed.
+- The repository remains available historical purposes.
+- Please check the [follow-up project](https://github.com/sergezaugg/13_inf_dis_ch_alt)
 
 ### Features
 - Visualizes weekly, monthly, and yearly incidence of infectious diseases in Switzerland
